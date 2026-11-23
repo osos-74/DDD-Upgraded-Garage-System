@@ -1,0 +1,10 @@
+Inventory should only care about:
+- Which product?
+- How much?
+- From which location?
+- Is the quantity available or reserved?
+- If reserved, which reservation is being consumed?
+
+
+inventory has 2 separate functions one for consumeAvaliable and one for consumeReserved
+how should the domain know which one should be called?
