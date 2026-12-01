@@ -5,7 +5,7 @@ import { Uuid } from '@nestjstools/domain-driven-starter';
 import { CreateReservation } from '../commands/create-reservation';
 import {
   UnitOfWork,
-  CreateReservation_UNIT_OF_WORK,
+  INVENTORY_UNIT_OF_WORK,
 } from '../../ports/unit-of-work.port';
 
 import { Reservation } from '../../../domain/entities/reservation';
@@ -19,7 +19,7 @@ export class CreateReservationHandler
   implements ICommandHandler<CreateReservation>
 {
   constructor(
-    @Inject(CreateReservation_UNIT_OF_WORK)
+    @Inject(INVENTORY_UNIT_OF_WORK)
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
@@ -52,20 +52,19 @@ export class CreateReservationHandler
 
           if (!allocated) {
             throw new Error("No Sufficient Stock "
-             
-            );
+            + `for product ${productId} at location ${locationId}`  );
           }
 
           // 2. Record the allocated quantity in the reservation aggregate.
-          for (const line of lines)
-          {
+         
             reservation.addLine(ReservationLineDomainMapper.toDomain(line))
-          }
+          
           
         }
 
         // 3. Persist the reservation.
         await reservations.save(reservation);
+        
       },
     );
   }

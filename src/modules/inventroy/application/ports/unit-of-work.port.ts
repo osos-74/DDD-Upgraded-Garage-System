@@ -2,9 +2,9 @@ import { ReservationRepository } from '../../domain/repositories/reservation.rep
 import { StockRepository } from '../../domain/repositories/stock.repository';
 
 
-export const CreateReservation_UNIT_OF_WORK = Symbol('UNIT_OF_WORK');
+export const INVENTORY_UNIT_OF_WORK = Symbol('UNIT_OF_WORK');
 
-export interface TransactionalRepositories {
+export interface InventoryRepositories {
   reservations: ReservationRepository;
   stocks: StockRepository;
 //   ledger: InventoryLedgerRepository;
@@ -12,6 +12,6 @@ export interface TransactionalRepositories {
 
 export interface UnitOfWork {
   execute<T>(
-    work: (repositories: TransactionalRepositories) => Promise<T>,
+    work: (repositories: InventoryRepositories) => Promise<T>,
   ): Promise<T>;
 }

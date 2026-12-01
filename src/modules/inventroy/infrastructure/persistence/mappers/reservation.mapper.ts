@@ -17,18 +17,22 @@ export class ReservationMapper {
     );
   }
 
-  static toPersistence(
-    reservation: Reservation,
-  ): ReservationOrmEntity {
-    const entity = new ReservationOrmEntity();
+ static toPersistence(
+  reservation: Reservation,
+): ReservationOrmEntity {
+  const entity = new ReservationOrmEntity();
 
-    entity.id = reservation.id.toString();
-    entity.status = reservation.getStatus();
+  entity.id = reservation.id.toString();
+  entity.status = reservation.getStatus();
 
-    entity.lines = reservation.getLines().map(
-      ReservationLineMapper.toPersistence,
-    );
+  entity.lines = reservation.getLines().map((line) => {
+    const lineEntity = ReservationLineMapper.toPersistence(line);
+    lineEntity.reservation = entity;
 
-    return entity;
-  }
+    return lineEntity;
+  });
+
+  return entity;
+} 
+  
 }

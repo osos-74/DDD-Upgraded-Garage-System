@@ -20,13 +20,13 @@ export class ReservationOrmEntity {
   status!: string;
 
   @OneToMany(
-    () => ReservationLineOrmEntity,
-    (line) => line.reservation,
-    {
-      cascade: false,
-    },
-  )
-  lines!: ReservationLineOrmEntity[];
+  () => ReservationLineOrmEntity,
+  (line) => line.reservation,
+  {
+    cascade: ['insert', 'update'],
+  },
+)
+lines!: ReservationLineOrmEntity[];
 
   @CreateDateColumn({
     name: 'created_at',

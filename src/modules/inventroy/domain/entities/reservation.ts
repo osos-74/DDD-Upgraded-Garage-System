@@ -35,6 +35,7 @@ export class Reservation extends AggregateRoot {
     if(this.status === ReservationStatus.CONSUMED) {
       throw new Error("Cannot cancel a fully consumed reservation");
     }
+    
     this.status = ReservationStatus.CANCELLED;
     
     return Promise.resolve();
@@ -53,11 +54,11 @@ export class Reservation extends AggregateRoot {
   }
 
   addLine(line: ReservationLine): void {
-    const alreadyExists = this.lines.some(
-      (existing) =>
-        existing.productId.toString() ===
-        line.productId.toString(),
-    );
+   const alreadyExists = this.lines.some(
+  (existing) =>
+    existing.productId.toString() === line.productId.toString() &&
+    existing.locationId.toString() === line.locationId.toString(),
+);
 
     if (alreadyExists) {
       throw new Error("Product already exists in reservation");

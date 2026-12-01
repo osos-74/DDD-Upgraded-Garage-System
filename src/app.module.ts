@@ -1,6 +1,7 @@
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+
 import { QuotationModule } from './modules/quotation/quotation.module';
 import { InventoryModule } from './modules/inventroy/inventory.module';
 
