@@ -45,6 +45,13 @@ export class ReservationLineOrmEntity {
     default: 0,
   })
   consumedQuantity!: number;
+  
+  @Column({
+    name: 'isCancelled',
+    type: 'boolean',
+    default: false,
+  })
+  cancelled!: boolean;
 
   @ManyToOne(
     () => ReservationOrmEntity,

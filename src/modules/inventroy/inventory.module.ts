@@ -16,6 +16,7 @@ import { EntityManager } from 'typeorm';
 import { RESERVATION_REPOSITORY } from "./domain/repositories/reservation.repository";
 import { TypeOrmReservationRepository } from "./infrastructure/persistence/repositories/typorm-reservation.repository";
 import { CreateReservationHandler } from "./application/use-cases/handler/create-reservation.handler";
+import { CancelReservationHandler } from'./application/use-cases/handler/cancel-reservation.handler'
 
 import { ReservationLineOrmEntity } from
   "./infrastructure/persistence/entities/reservation-line.orm-entity";
@@ -52,6 +53,7 @@ import { ReservationLineOrmEntity } from
 
     RestockStockHandler,
     CreateReservationHandler,
+    CancelReservationHandler,
   ],
 })
 export class InventoryModule {}

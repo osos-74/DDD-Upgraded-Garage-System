@@ -11,26 +11,35 @@ async function bootstrap() {
   try {
     const commandBus = app.get(CommandBus);
 
-    const command = new CreateReservation([
-      {
-        productId: '550e8400-e29b-41d4-a716-446655440001',
-        locationId: '650e8400-e29b-41d4-a716-446655440001',
-        quantity: 2,
-      },
-      // {
-      //   productId: '550e8400-e29b-41d4-a716-446655440001',
-      //   locationId: '650e8400-e29b-41d4-a716-446655440002',
-      //   quantity: 1,
-      // },
+    const createCommand = (quantity: number) =>
+      new CreateReservation([
+        {
+          productId: '550e8400-e29b-41d4-a716-446655440000',
+          locationId: '650e8400-e29b-41d4-a716-446655440000',
+          quantity,
+        },
+      ]);
+
+    console.log('Sending two concurrent reservation requests...');
+
+    const results = await Promise.allSettled([
+      commandBus.execute(createCommand(1)),
+      commandBus.execute(createCommand(1)),
     ]);
 
-    console.log('Creating reservation...');
+    results.forEach((result, index) => {
+      if (result.status === 'fulfilled') {
+        console.log(`Request ${index + 1}: SUCCESS`);
+      } else {
+        console.error(
+          `Request ${index + 1}: FAILED`,
+          result.reason,
+        );
+      }
+    });
 
-    await commandBus.execute(command);
-
-    console.log('Reservation created successfully!');
   } catch (error) {
-    console.error('Reservation failed:', error);
+    console.error('Test execution failed:', error);
   } finally {
     await app.close();
   }

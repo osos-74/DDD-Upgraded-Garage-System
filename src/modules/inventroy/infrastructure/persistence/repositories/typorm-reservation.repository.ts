@@ -46,7 +46,7 @@ export class TypeOrmReservationRepository
   }
 
   async cancel(reservation: Reservation): Promise<void> {
-    const 
+    
     return;
   }
 

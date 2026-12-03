@@ -4,33 +4,31 @@ import {
   Column,
   CreateDateColumn,
   OneToMany,
-} from 'typeorm';
+  VersionColumn,
+} from "typeorm";
 
-import { ReservationLineOrmEntity } from './reservation-line.orm-entity';
+import { ReservationLineOrmEntity } from "./reservation-line.orm-entity";
 
-@Entity('reservations')
+@Entity("reservations")
 export class ReservationOrmEntity {
-  @PrimaryColumn('uuid')
+  @PrimaryColumn("uuid")
   id!: string;
 
   @Column({
-    type: 'varchar',
+    type: "varchar",
     length: 30,
   })
   status!: string;
 
-  @OneToMany(
-  () => ReservationLineOrmEntity,
-  (line) => line.reservation,
-  {
-    cascade: ['insert', 'update'],
-  },
-)
-lines!: ReservationLineOrmEntity[];
+
+  @OneToMany(() => ReservationLineOrmEntity, (line) => line.reservation, {
+    cascade: ["insert", "update"],
+  })
+  lines!: ReservationLineOrmEntity[];
 
   @CreateDateColumn({
-    name: 'created_at',
-    type: 'timestamptz',
+    name: "created_at",
+    type: "timestamptz",
   })
   createdAt!: Date;
 }

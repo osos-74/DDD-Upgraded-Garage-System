@@ -10,8 +10,23 @@ export interface InventoryRepositories {
 //   ledger: InventoryLedgerRepository;
 }
 
+// export interface UnitOfWork {
+//   execute<T>(
+//     work: (repositories: InventoryRepositories) => Promise<T>,
+    
+
+//   ): Promise<T>;
+// }
+
+export type IsolationLevel =
+  | 'READ UNCOMMITTED'
+  | 'READ COMMITTED'
+  | 'REPEATABLE READ'
+  | 'SERIALIZABLE';
+
 export interface UnitOfWork {
   execute<T>(
     work: (repositories: InventoryRepositories) => Promise<T>,
+    isolationLevel?: IsolationLevel,
   ): Promise<T>;
 }

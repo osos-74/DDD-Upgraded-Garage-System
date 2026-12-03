@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 import {
   UnitOfWork,
   InventoryRepositories,
+  IsolationLevel,
 } from '../../../application/ports/unit-of-work.port';
 
 import { TypeOrmReservationRepository } from './typorm-reservation.repository';
@@ -19,17 +20,21 @@ export class TypeOrmInventoryUnitOfWork
   ) {}
 
   async execute<T>(
-    operation: (
-      repositories: InventoryRepositories,
-    ) => Promise<T>,
-  ): Promise<T> {
-    return this.dataSource.transaction(async (manager) => {
+  operation: (
+    repositories: InventoryRepositories,
+  ) => Promise<T>,
+  isolationLevel: IsolationLevel = 'READ COMMITTED',
+): Promise<T> {
+  return this.dataSource.transaction(
+    isolationLevel,
+    async (manager) => {
       const repositories: InventoryRepositories = {
         stocks: new TypeOrmStockRepository(manager),
         reservations: new TypeOrmReservationRepository(manager),
       };
 
       return operation(repositories);
-    });
-  }
+    },
+  );
+}
 }

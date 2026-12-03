@@ -1,6 +1,7 @@
 
 import { AggregateRoot, Uuid } from "@nestjstools/domain-driven-starter";
 import { ReservationLine } from "./reservation-lines";
+import { StockAllocation } from "../value-object/stock-allocation";
 
 export enum ReservationStatus {
   ACTIVE = 'ACTIVE',
@@ -12,33 +13,46 @@ export enum ReservationStatus {
 export class Reservation extends AggregateRoot {
   private lines: ReservationLine[];
   private status: ReservationStatus;
+  // private version: number;
 
   private constructor(
     id: Uuid,
     lines: ReservationLine[],
-    status: ReservationStatus 
+    status: ReservationStatus ,
+    // version: number
   ) {
     super(id);
     this.lines = lines;
     this.status = status;
+    // this.version = version;
+
   }
 
   static create(
     id: Uuid,
     status: ReservationStatus = ReservationStatus.ACTIVE,
   ): Reservation {
-    return new Reservation(id, [], status);
+    return new Reservation(id, [], status/*,1*/);
   }
 
-  cancel(): Promise<void> {
+  cancel(): StockAllocation[] {
     // Implementation for canceling the reservation
+        if(this.status === ReservationStatus.CANCELLED)
+           return [];
     if(this.status === ReservationStatus.CONSUMED) {
       throw new Error("Cannot cancel a fully consumed reservation");
     }
-    
+    // ask reservation line to provide stock allocation for remaining quantity
+    const allocations: StockAllocation[] = [];
+    for (const line of this.lines) {
+      allocations.push(...line.getRemainingAllocation());
+      line.release();
+    }
+    //mark reservation as released
     this.status = ReservationStatus.CANCELLED;
-    
-    return Promise.resolve();
+    //return allocation
+  
+    return allocations;
   }
 
 
@@ -67,10 +81,11 @@ export class Reservation extends AggregateRoot {
     this.lines.push(line);
   }
 
-  getLine(productId: Uuid): ReservationLine {
+  getLine(productId: Uuid, locationId: Uuid): ReservationLine {
     const line = this.lines.find(
       (item) =>
-        item.productId.toString() === productId.toString(),
+        item.productId.toString() === productId.toString() &&
+        item.locationId.toString() === locationId.toString(),
     );
 
     if (!line) {
@@ -80,11 +95,14 @@ export class Reservation extends AggregateRoot {
     return line;
   }
 
+
+
   static reconstitute(
   id: Uuid,
   lines: ReservationLine[],
   status: ReservationStatus,
+  // version: number
 ): Reservation {
-  return new Reservation(id, lines, status);
+  return new Reservation(id, lines, status/*,version*/);
 }
 }
