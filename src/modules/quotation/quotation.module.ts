@@ -9,6 +9,7 @@ import { QuotationController } from './presentation/http/quotation.controller';
 import { CreateQuotationHandler } from './application/use-cases/commands/create-quotation/create-quotation.handler';
 import { QuotationLineFactory } from './domain/factories/quotation-line.factory';
 import { QuotationCreatedHandler } from "./application/use-cases/events/quotation-created.handler";
+import { InventoryModule } from "../inventroy/inventory.module";
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { QuotationCreatedHandler } from "./application/use-cases/events/quotatio
     TypeOrmModule.forFeature([
       QuotationEntity,
       QuotationLineEntity,
+      InventoryModule,
     ]),
   ],
   controllers: [QuotationController],

@@ -13,7 +13,7 @@ export interface ReservationRepository {
     id: string
   ): Promise<Reservation | null>;
   
-  save(reservation: Reservation): Promise<void>;
+  save(reservation: Reservation): Promise<string>;
 
   cancel(reservation: Reservation): Promise<void>;
 

@@ -24,8 +24,9 @@ export class CreateReservationHandler implements ICommandHandler<CreateReservati
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  async execute(command: CreateReservation): Promise<void> {
-    await this.unitOfWork.execute(async ({ reservations, stocks }) => {
+  async execute(command: CreateReservation): Promise<string> {
+
+     return await this.unitOfWork.execute(async ({ reservations, stocks }) => {
       const reservation = Reservation.create(Uuid.generate());
 
       // Sort stock requests to keep a consistent allocation order.
@@ -56,7 +57,9 @@ export class CreateReservationHandler implements ICommandHandler<CreateReservati
         reservation.addLine(ReservationLineDomainMapper.toDomain(line));
       }
       //save the reservation after all lines have been processed
-      await reservations.save(reservation);
+      const reservationId = await reservations.save(reservation);
+      return reservationId;
+   
     },"READ COMMITTED");
   }
 }

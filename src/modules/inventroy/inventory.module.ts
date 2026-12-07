@@ -17,11 +17,11 @@ import { RESERVATION_REPOSITORY } from "./domain/repositories/reservation.reposi
 import { TypeOrmReservationRepository } from "./infrastructure/persistence/repositories/typorm-reservation.repository";
 import { CreateReservationHandler } from "./application/use-cases/handler/create-reservation.handler";
 import { CancelReservationHandler } from'./application/use-cases/handler/cancel-reservation.handler'
-
 import { ReservationLineOrmEntity } from
   "./infrastructure/persistence/entities/reservation-line.orm-entity";
 
-@Module({
+import { INVENTORY_API } from "./public/inventory-api";
+  @Module({
   imports: [
     TypeOrmModule.forFeature([
       StockEntity,
@@ -55,5 +55,6 @@ import { ReservationLineOrmEntity } from
     CreateReservationHandler,
     CancelReservationHandler,
   ],
+    exports: [INVENTORY_API],
 })
 export class InventoryModule {}

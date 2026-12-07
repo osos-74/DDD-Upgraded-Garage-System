@@ -19,7 +19,7 @@ export class TypeOrmReservationRepository
   }
     
 
-  async save(reservation: Reservation): Promise<void> {
+  async save(reservation: Reservation): Promise<string> {
     const entity = ReservationMapper.toPersistence(reservation);
      console.log('Reservation ID:', entity.id);
   console.log('Mapped lines:', entity.lines);
@@ -27,7 +27,7 @@ export class TypeOrmReservationRepository
 
 
     await this.repository.save(entity);
-    
+    return entity.id;
   }
 
   async findById(id: string): Promise<Reservation | null> {
