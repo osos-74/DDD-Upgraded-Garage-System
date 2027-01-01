@@ -13,6 +13,7 @@ export class ReservationLineMapper {
       Uuid.fromString(entity.locationId),
       Quantity.create(entity.quantity),
       Quantity.create(entity.consumedQuantity),
+      entity.cancelled
     );
   }
 
@@ -26,6 +27,7 @@ export class ReservationLineMapper {
     entity.locationId = line.locationId.toString();
     entity.quantity = line.getQuantity().getValue();
     entity.consumedQuantity = line.getConsumedQuantity().getValue();
+    entity.cancelled = line.isCancelled();
 
     return entity;
   } 

@@ -8,6 +8,12 @@ export interface StockRepository {
     locationId: string,
   ): Promise<Stock | null>;
 
+  findForUpdate(
+    productId: string,
+    locationId: string,
+  ): Promise<Stock | null>;
+
+
   save(stock: Stock): Promise<void>;
 
   allocate(
@@ -15,4 +21,10 @@ export interface StockRepository {
     locationId: string,
     quantity: number
   ): Promise<boolean>;
+
+  release(
+    productId: string,
+    locationId: string,
+    quantity: number
+  ): Promise<void>;
 }

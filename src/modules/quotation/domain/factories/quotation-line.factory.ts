@@ -7,6 +7,7 @@ import { Amount } from '../value-object/amount';
 import { Uuid } from "@nestjstools/domain-driven-starter";
 
 export class QuotationLineFactory {
+
   create(input: CreateQuotationLineParams): QuotationLine {
     switch (input.type) {
       case 'PART':
@@ -15,7 +16,8 @@ export class QuotationLineFactory {
           input.partId,
           input.name,
           input.unitPrice,
-          input.quantity
+          input.quantity,
+          "PART"
         );
 
       case 'SERVICE':
@@ -23,7 +25,8 @@ export class QuotationLineFactory {
           Uuid.generate(),
           input.serviceId,
           input.name,
-          input.unitPrice
+          "SERVICE",
+          input.unitPrice,
         );
           
       default:

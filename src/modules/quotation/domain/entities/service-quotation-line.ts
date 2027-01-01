@@ -1,6 +1,6 @@
 import { Amount } from "../value-object/amount";
 import { Quantity } from "../value-object/quantity";
-import { QuotationLine } from "./BaseQuotationLine";
+import { QuotationLine, type } from "./BaseQuotationLine";
 import { Uuid } from "@nestjstools/domain-driven-starter";
 
 export class ServiceQuotationLine extends QuotationLine {
@@ -8,9 +8,10 @@ export class ServiceQuotationLine extends QuotationLine {
     id: Uuid,
     private readonly serviceId: Uuid,
     name: string,
+    type: "SERVICE",
     unitPrice: Amount,
   ) {
-    super(id, name, unitPrice);
+    super(id, name, type, unitPrice);
   }
   public getServiceId(): Uuid {
     return this.serviceId;

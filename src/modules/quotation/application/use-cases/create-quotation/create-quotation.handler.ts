@@ -6,14 +6,14 @@ import {
   CreateQuotationCommand,
   ResolvedQuotationLineInput,
 } from "./create-quotation.command";
-import { Quotation } from "../../../../domain/aggregate/quotation";
-import { QuotationLineFactory } from "../../../../domain/factories/quotation-line.factory";
+import { Quotation } from "../../../domain/aggregate/quotation";
+import { QuotationLineFactory } from "../../../domain/factories/quotation-line.factory";
 import { CreateQuotationLineMapper } from "./create-quotation-line.mapper";
-import { Discount } from "../../../../domain/value-object/discount";
+import { Discount } from "../../../domain/value-object/discount";
 import {
   QUOTATION_REPOSITORY,
   QuotationRepository,
-} from "../../../../domain/repositories/quotation.repository";
+} from "../../../domain/repositories/quotation.repository";
 import { Quantity } from "src/modules/quotation/domain/value-object/quantity";
 import { Amount } from "src/modules/quotation/domain/value-object/amount";
 
