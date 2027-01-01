@@ -2,7 +2,7 @@ import { Uuid } from "@nestjstools/domain-driven-starter/lib/value-object/uuid";
 import { Amount } from "../value-object/amount";
 import { Quantity } from "../value-object/quantity";
 import { QuotationLine } from "./BaseQuotationLine";
-
+import { type } from "./BaseQuotationLine";
 export class PartQuotationLine extends QuotationLine {
   constructor(
     id: Uuid,
@@ -10,8 +10,9 @@ export class PartQuotationLine extends QuotationLine {
     name: string,
     unitPrice: Amount,
     private _quantity: Quantity,
+    type: "PART",
   ) {
-    super(id, name, unitPrice);
+    super(id, name, type, unitPrice);
   }
 
   public getPartId(): Uuid {

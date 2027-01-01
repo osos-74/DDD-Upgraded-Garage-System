@@ -5,9 +5,11 @@ import {
   UnitOfWork,
   InventoryRepositories,
   IsolationLevel,
-  TransactionManager,
 } from "../../../application/ports/unit-of-work.port";
 
+import { TransactionManager } from "../../../../../shared/application/ports/transaction-manager.port";
+
+import { TypeOrmTransactionStorage } from "../../../../../shared/infrastructure/database/typeorm/typeorm-transaction.storage";
 import { TypeOrmReservationRepository } from "./typorm-reservation.repository";
 import { TypeOrmStockRepository } from "./typorm-stock.repository";
 // import { TypeOrmInventoryLedgerRepository } from './repositories/typeorm-inventory-ledger.repository';
@@ -18,21 +20,27 @@ export class TypeOrmTransactionContext implements TransactionManager {
 
 @Injectable()
 export class TypeOrmInventoryUnitOfWork implements UnitOfWork {
-  constructor(private readonly dataSource: DataSource) {}
-
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly storage: TypeOrmTransactionStorage,
+  ) {}
   async execute<T>(
     operation: (repositories: InventoryRepositories) => Promise<T>,
     isolationLevel: IsolationLevel = "READ COMMITTED",
-    manager?: EntityManager,
+    tx?: TransactionManager,
   ): Promise<T> {
-    if (manager && manager instanceof EntityManager) {
-      const repositories = this.createRepositories(manager);
+    // 2. Otherwise, check the current asynchronous execution context.
+    const existingManager = this.storage.getContext();
+
+    // 3. If a transaction already exists, participate in it.
+    if (existingManager) {
+      const repositories = this.createRepositories(existingManager);
       return operation(repositories);
     }
 
+    // 4. Otherwise, create a new transaction.
     return this.dataSource.transaction(isolationLevel, async (manager) => {
       const repositories = this.createRepositories(manager);
-
       return operation(repositories);
     });
   }

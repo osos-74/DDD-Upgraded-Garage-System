@@ -3,8 +3,7 @@ import {
   // QuotationRejected,
   // QuotationApproved,
   QuotationCreatedEvent,
-
-} from '../events/quotation-created.event';
+} from "../events/quotation-created.event";
 import { QuotationApprovedEvent } from "../events";
 import { QuotationLine } from "../entities/BaseQuotationLine";
 import { QuotationState } from "../value-object/quotationState";
@@ -12,6 +11,8 @@ import { Amount } from "../value-object/amount";
 import { Discount } from "../value-object/discount";
 import { QuotationCannotBeModifiedError } from "./errors/quotationCanNotBeModifiedError";
 import { QuotationCannotBeApprovedError } from "./errors/quotationCanNotBeApprovedError";
+import {PartQuotationLine} from '../entities/part-quotation-line'
+import { QuotationPartRequirement } from "../types/QuotationPartRequirment";
 
 export class Quotation extends AggregateRoot {
   private constructor(
@@ -55,6 +56,18 @@ export class Quotation extends AggregateRoot {
     return this.discount;
   }
 
+ getPartRequirements(): QuotationPartRequirement[] {
+  return this.lines
+    .filter(
+      (line): line is PartQuotationLine =>
+        line instanceof PartQuotationLine,
+    )
+    .map(line => ({
+      productId: line.getId(),
+      quantity: line.getQuantity(),
+    }));
+}
+
   public static create(
     id: Uuid,
     customerId: Uuid,
@@ -77,7 +90,7 @@ export class Quotation extends AggregateRoot {
         id.toString(),
         customerId.toString(),
         vehicleId.toString(),
-        now
+        now,
       ),
     );
 

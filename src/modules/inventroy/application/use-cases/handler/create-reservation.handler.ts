@@ -6,8 +6,9 @@ import { CreateReservation } from "../commands/create-reservation";
 import {
   UnitOfWork,
   INVENTORY_UNIT_OF_WORK,
+  
 } from "../../ports/unit-of-work.port";
-
+import {TransactionManager} from "../../../../../shared/application/ports/transaction-manager.port"
 import { Reservation } from "../../../domain/entities/reservation";
 import { Stock } from "../../../domain/entities/stock";
 
@@ -17,6 +18,8 @@ import { Quantity } from "../../../domain/value-object/quantity";
 import {IsolationLevel} from "../../ports/unit-of-work.port";
 // import { InsufficientStockError } from '../../../domain/errors/insufficient-stock.error';
 
+
+
 @CommandHandler(CreateReservation)
 export class CreateReservationHandler implements ICommandHandler<CreateReservation> {
   constructor(
@@ -24,9 +27,10 @@ export class CreateReservationHandler implements ICommandHandler<CreateReservati
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  async execute(command: CreateReservation): Promise<string> {
+  async execute(command: CreateReservation,  transactionContext?: TransactionManager,
+): Promise<string> {
 
-     return await this.unitOfWork.execute(async ({ reservations, stocks }) => {
+     return await this.unitOfWork.execute(async ({ reservations, stocks },) => {
       const reservation = Reservation.create(Uuid.generate());
 
       // Sort stock requests to keep a consistent allocation order.
@@ -60,6 +64,6 @@ export class CreateReservationHandler implements ICommandHandler<CreateReservati
       const reservationId = await reservations.save(reservation);
       return reservationId;
    
-    },"READ COMMITTED");
+    },"READ COMMITTED",transactionContext);
   }
 }

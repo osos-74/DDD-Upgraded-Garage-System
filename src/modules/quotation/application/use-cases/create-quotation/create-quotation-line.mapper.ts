@@ -1,7 +1,7 @@
 import { CreateQuotationLineInput, ResolvedQuotationLineInput } from './create-quotation.command';
-import { CreateQuotationLineParams } from '../../../../domain/types/create-quotation.type';
-import { Amount } from '../../../../domain/value-object/amount';
-import { Quantity } from '../../../../domain/value-object/quantity';
+import { CreateQuotationLineParams } from '../../../domain/types/create-quotation.type';
+import { Amount } from '../../../domain/value-object/amount';
+import { Quantity } from '../../../domain/value-object/quantity';
 import {Uuid} from "@nestjstools/domain-driven-starter";
 export class CreateQuotationLineMapper {
   static toDomainParams(

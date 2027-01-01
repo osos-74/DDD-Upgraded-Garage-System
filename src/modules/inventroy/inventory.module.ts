@@ -21,6 +21,10 @@ import { ReservationLineOrmEntity } from
   "./infrastructure/persistence/entities/reservation-line.orm-entity";
 
 import { INVENTORY_API } from "./public/inventory-api";
+// import { QuotationApprovedHandler, } from "./application/event-handlers/quotation-approved.event.handler";
+import { InventoryReservationAdapter } from "./public/inventory-reservation.adapter";
+import { QuotationApprovedEventHandler } from
+  './application/event-handlers/quotation-approved.event.handler';
   @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -50,10 +54,15 @@ import { INVENTORY_API } from "./public/inventory-api";
       provide: INVENTORY_UNIT_OF_WORK,
       useClass: TypeOrmInventoryUnitOfWork,
     },
+    {
+      provide: INVENTORY_API,
+      useClass: InventoryReservationAdapter,
+    },
 
     RestockStockHandler,
     CreateReservationHandler,
     CancelReservationHandler,
+    QuotationApprovedEventHandler,
   ],
     exports: [INVENTORY_API],
 })

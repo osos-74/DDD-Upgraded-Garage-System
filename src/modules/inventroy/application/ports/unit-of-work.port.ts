@@ -1,6 +1,7 @@
-import { EntityManager } from "typeorm";
+// import { EntityManager } from "typeorm";
 import { ReservationRepository } from "../../domain/repositories/reservation.repository";
 import { StockRepository } from "../../domain/repositories/stock.repository";
+import {TransactionManager} from "../../../../shared/application/ports/transaction-manager.port"
 
 export const INVENTORY_UNIT_OF_WORK = Symbol("UNIT_OF_WORK");
 
@@ -17,7 +18,6 @@ export interface InventoryRepositories {
 //   ): Promise<T>;
 // }
 
-export interface TransactionManager {}
 
 export type IsolationLevel =
   | "READ UNCOMMITTED"

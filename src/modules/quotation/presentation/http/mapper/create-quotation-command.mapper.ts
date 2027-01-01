@@ -1,5 +1,5 @@
 import { CreateQuotationRequestDto } from "../dto/create-quotation/create-quotation-request.dto";
-import { CreateQuotationCommand,CreateQuotationLineInput } from "../../../application/use-cases/commands/create-quotation/create-quotation.command";
+import { CreateQuotationCommand,CreateQuotationLineInput } from "../../../application/use-cases/create-quotation/create-quotation.command";
 
 import { CreateQuotationLineRequestDto } from "../dto/create-quotation/create-quotationLine-request.dto";
 
