@@ -2,32 +2,21 @@
 
 A backend garage management system built with **NestJS, TypeScript, PostgreSQL, and TypeORM**, designed around modular architecture and Domain-Driven Design (DDD) principles.
 
-The project serves as an exploration of backend engineering concepts, with particular emphasis on domain modeling, database consistency, transaction management, and concurrency control.
+The project is an engineering playground for exploring domain modeling, database consistency, transaction management, concurrency control, and modular application design beyond basic CRUD operations.
 
 ## Overview
 
-The Upgraded Garage Management System is a backend application designed to manage the complete lifecycle of a vehicle's maintenance, from initial inspection to repair completion.
+The system models the lifecycle of vehicle maintenance:
 
-The system models the following workflow:
+1. **Vehicle inspection:** Identify required repairs, labor, and spare parts.
+2. **Quotation generation:** Prepare estimated labor and parts costs for customer approval.
+3. **Customer approval:** The customer accepts or rejects the proposed work.
+4. **Job order assignment:** Assign a technician to carry out approved work.
+5. **Repair execution:** Track actual parts consumption against the approved work.
+6. **Additional repair requirements:** Record newly discovered issues and request approval for additional work.
+7. **Inventory management:** Manage stock, reservations, and availability for repair operations.
 
-1. **Vehicle Inspection:** A customer brings a vehicle to the garage for inspection. The garage inspects the vehicle, identifies required repairs, and determines the necessary labor and spare parts.
-
-2. **Quotation Generation:** Based on the inspection, the system generates a quotation containing the estimated labor costs and required repair parts, along with their respective costs. The quotation is presented to the customer for approval.
-
-3. **Customer Approval:** The customer reviews the quotation and decides whether to approve the proposed repairs.
-
-4. **Job Order Assignment:** Once the quotation is approved, a job order is created, and a technician is assigned to carry out the approved work.
-
-5. **Repair Execution and Parts Consumption:** During the repair process, the technician consumes the required spare parts through the job order, allowing the system to track actual inventory consumption against the approved work.
-
-6. **Additional Repair Requirements:** If the technician or engineer discovers additional problems during the repair, the engineer can modify the job order by adding or removing required repair parts. Any additional costs resulting from these changes are reflected in an updated quotation or approval request.
-
-7. **Customer Notification and Approval:** When additional parts or repairs are proposed, the system notifies the customer and requests approval before proceeding with the additional work.
-
-8. **Inventory Purchase and Reservation:** Customers can purchase required parts through the inventory workflow and reserve available parts for their repair. The inventory system manages stock availability and reservations to support the repair process.
-
-The system aims to maintain consistency between quotations, job orders, inventory reservations, and actual parts consumption, ensuring that business operations remain traceable throughout the vehicle's maintenance lifecycle.
-Beyond its functional requirements, the project is also an engineering playground for exploring architectural patterns and solving backend problems that go beyond basic CRUD operations.
+The long-term goal is to maintain consistency between quotations, job orders, inventory reservations, and actual parts consumption.
 
 ## Tech Stack
 
@@ -42,7 +31,7 @@ Beyond its functional requirements, the project is also an engineering playgroun
 
 ## Architecture
 
-The application follows a **Modular Monolith** architecture, with modules organized around business capabilities rather than technical layers alone.
+The application follows a **Modular Monolith** architecture, with modules organized around business capabilities.
 
 The design takes inspiration from Domain-Driven Design (DDD), emphasizing:
 
@@ -50,13 +39,9 @@ The design takes inspiration from Domain-Driven Design (DDD), emphasizing:
 - Explicit domain models and business invariants.
 - Clear module boundaries.
 - Dependency inversion through interfaces and ports.
-- Application use cases responsible for orchestrating domain operations.
-
-The goal is to maintain a system that is modular, testable, and capable of evolving without introducing unnecessary coupling.
+- Application use cases responsible for coordinating domain operations.
 
 ## Modules
-
-The system is organized into business modules, each responsible for a specific domain.
 
 | Module | Responsibility |
 |---|---|
@@ -65,43 +50,68 @@ The system is organized into business modules, each responsible for a specific d
 | Catalog | Managing parts and product information |
 | Additional modules | Garage operations and supporting business capabilities |
 
-*Module responsibilities and implementation details are documented separately.*
+## Engineering Highlights
 
-Engineering Highlights
-This project focuses on exploring and implementing backend engineering concepts, particularly those involving data consistency and business rules.
-1. Concurrency Control
+### Concurrency control
+
 Exploring concurrent operations on shared inventory resources and preventing race conditions.
 
 Topics include:
+
 - Lost updates.
-- Pessimistic locking (SELECT FOR UPDATE).
+- Pessimistic locking (`SELECT FOR UPDATE`).
 - Transaction isolation levels.
 - Concurrent reservation requests.
 - Deadlock considerations.
-2. Transaction Management
-Maintaining consistency across operations that involve multiple domain entities and database records.
+
+### Transaction management
+
+Maintaining consistency across operations involving multiple domain entities and database records.
 
 Topics include:
+
 - ACID properties.
 - Transaction boundaries.
 - Atomic multi-entity operations.
-- Unit of Work pattern.
+- Unit of Work.
 - Database consistency constraints.
-3. Domain Modeling
+
+### Domain modeling
+
 Representing business rules explicitly in domain entities rather than scattering them throughout application services.
 
 Topics include:
+
 - Domain invariants.
 - Encapsulation of business operations.
 - Rich domain models.
 - Domain entities and value objects.
 - Separation of domain and persistence models.
-4. Architectural Design
+
+### Architectural design
+
 Exploring patterns that improve maintainability and separation of concerns.
 
 Topics include:
+
 - Modular monolith architecture.
 - Domain-Driven Design.
 - CQRS.
 - Repository pattern.
 - Dependency inversion.
+- Explicit workflow orchestration vs. synchronous application-event choreography.
+
+## Architecture Notes
+
+The project includes an architectural experiment comparing two ways for modules to coordinate quotation approval and inventory reservation:
+
+- **Explicit orchestration:** an application workflow directly coordinates the required module operations.
+- **Synchronous application events:** quotation approval publishes an in-process event and subscribers complete their work before the surrounding use case finishes.
+
+The event-driven approach is designed to reuse the shared transaction infrastructure. For database atomicity, every participating repository must use the same transaction-bound EntityManager, and subscriber failures must propagate before the transaction commits.
+
+The implementation, transactional requirements, trade-offs, and rollback-verification procedure are documented here:
+
+[ Synchronous Application Events in a Modular Monolith ](docs/architecture/synchronous-application-events.md)
+
+> The documentation describes the intended transaction guarantees and a manual failure-injection procedure. Do not treat rollback as verified until the failure experiment has been run and persisted database state inspected.
